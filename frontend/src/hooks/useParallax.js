@@ -51,7 +51,7 @@ export default function useParallax() {
         onScroll();
       }
     });
-    mo.observe(document.body,{ childList: true, subtree: true });
+    mo.observe(document.body, { childList: true, subtree: true });
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);

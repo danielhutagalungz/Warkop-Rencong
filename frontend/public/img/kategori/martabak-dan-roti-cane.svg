@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<defs>
+<linearGradient id="bg5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d0c15"/><stop offset="1" stop-color="#14100e"/></linearGradient>
+<pattern id="sk5" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M15 2 L28 15 L15 28 L2 15Z" fill="none" stroke="#f0b429" stroke-width="1" opacity=".18"/><path d="M15 10 L20 15 L15 20 L10 15Z" fill="#f0b429" opacity=".16"/></pattern>
+<radialGradient id="gl5" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f0b429" stop-opacity=".55"/><stop offset="1" stop-color="#f0b429" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="320" height="200" fill="url(#bg5)"/>
+<rect width="320" height="200" fill="url(#sk5)"/>
+<circle cx="160" cy="100" r="95" fill="url(#gl5)"/>
+<ellipse cx="160" cy="148" rx="112" ry="26" fill="#000" opacity=".35"/>
+<ellipse cx="160" cy="140" rx="108" ry="28" fill="#f6ecd8" stroke="#f0b429" stroke-width="4"/>
+<ellipse cx="160" cy="140" rx="82" ry="19" fill="none" stroke="#b3141f" stroke-width="2" stroke-dasharray="3 5"/><path d="M80 134 q-6 -40 36 -50 q12 36 -6 66 q-24 -2 -30 -16Z" fill="#e9b25a" stroke="#c98a12" stroke-width="3"/><path d="M96 100 l8 38 M108 92 l4 48" stroke="#c98a12" stroke-width="2.2" fill="none"/><ellipse cx="160" cy="120" rx="60" ry="22" fill="#f1c27a" stroke="#c98a12" stroke-width="3"/><path d="M112 120 q48 -22 96 0 M120 130 q40 -14 80 0" fill="none" stroke="#c98a12" stroke-width="2" opacity=".7"/><ellipse cx="160" cy="104" rx="60" ry="22" fill="#f6d79a" stroke="#c98a12" stroke-width="3"/><path d="M120 104 q40 -16 80 0" fill="none" stroke="#c98a12" stroke-width="2"/><path d="M216 128 h58 c0 24 -12 28 -29 28 c-17 0 -29 -4 -29 -28Z" fill="#f6ecd8" stroke="#f0b429" stroke-width="3"/><ellipse cx="245" cy="128" rx="29" ry="6" fill="#e48a20"/><path d="M240.0 114 c-7 -6.6 7 -11.0 0 -17.6 c-5 -4.4 3 -6.6 0 -22" fill="none" stroke="#f6ecd8" stroke-width="3" stroke-linecap="round" opacity=".55"/><path d="M250.0 114 c-7 -6.6 7 -11.0 0 -17.6 c-5 -4.4 3 -6.6 0 -22" fill="none" stroke="#f6ecd8" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+<rect x="0" y="188" width="320" height="12" fill="#f0b429" opacity=".0"/>
+</svg>

@@ -1,7 +1,7 @@
 let sudahTanya = false;
 function headerAdmin() {
   let k = sessionStorage.getItem("adminKey");
-  if (!k && !sudahTanya){
+  if (!k && !sudahTanya) {
     sudahTanya = true;
     k = prompt("Masukkan kunci admin:") || "";
     sessionStorage.setItem("adminKey", k);
@@ -45,7 +45,7 @@ export const kirimPesanan = ({ meja, nama, catatan, items, kunci }) =>
 
 export const ambilPesananById = (id) => minta(`/api/pesanan/${id}`).catch(() => null);
 
-export async function ambilPesanan(){
+export async function ambilPesanan() {
   try {
     return await minta("/api/pesanan", { headers: headerAdmin() });
   } catch (e) {

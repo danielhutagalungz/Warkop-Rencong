@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<defs>
+<linearGradient id="bg99" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d0c15"/><stop offset="1" stop-color="#14100e"/></linearGradient>
+<pattern id="sk99" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M15 2 L28 15 L15 28 L2 15Z" fill="none" stroke="#f0b429" stroke-width="1" opacity=".18"/><path d="M15 10 L20 15 L15 20 L10 15Z" fill="#f0b429" opacity=".16"/></pattern>
+<radialGradient id="gl99" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f0b429" stop-opacity=".55"/><stop offset="1" stop-color="#f0b429" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="320" height="200" fill="url(#bg99)"/>
+<rect width="320" height="200" fill="url(#sk99)"/>
+<circle cx="160" cy="100" r="95" fill="url(#gl99)"/>
+<ellipse cx="160" cy="158" rx="86" ry="12" fill="#f6ecd8" stroke="#f0b429" stroke-width="3"/><path d="M108 104 H212 C212 150 196 158 160 158 C124 158 108 150 108 104 Z" fill="#f6ecd8" stroke="#f0b429" stroke-width="3.5"/><path d="M112 120 H208" stroke="#b3141f" stroke-width="6"/><path d="M212 112 c26 -4 26 34 -4 34" fill="none" stroke="#f6ecd8" stroke-width="9"/><path d="M212 112 c26 -4 26 34 -4 34" fill="none" stroke="#f0b429" stroke-width="3"/><ellipse cx="160" cy="104" rx="52" ry="10" fill="#1a0f0a" stroke="#f0b429" stroke-width="3.5"/><path d="M126.0 90 c-7 -9.0 7 -15.0 0 -24.0 c-5 -6.0 3 -9.0 0 -30" fill="none" stroke="#f6ecd8" stroke-width="3" stroke-linecap="round" opacity=".55"/><path d="M142.0 90 c-7 -9.0 7 -15.0 0 -24.0 c-5 -6.0 3 -9.0 0 -30" fill="none" stroke="#f6ecd8" stroke-width="3" stroke-linecap="round" opacity=".55"/><path d="M158.0 90 c-7 -9.0 7 -15.0 0 -24.0 c-5 -6.0 3 -9.0 0 -30" fill="none" stroke="#f6ecd8" stroke-width="3" stroke-linecap="round" opacity=".55"/><g transform="translate(80 160) rotate(0)"><ellipse rx="7" ry="9.450000000000001" fill="#6b3f26"/><path d="M0 -9.1 q-4.2 9.1 0 18.2" fill="none" stroke="#2a1a12" stroke-width="1.8"/></g><g transform="translate(244 164) rotate(40)"><ellipse rx="7" ry="9.450000000000001" fill="#6b3f26"/><path d="M0 -9.1 q-4.2 9.1 0 18.2" fill="none" stroke="#2a1a12" stroke-width="1.8"/></g>
+<rect x="0" y="188" width="320" height="12" fill="#f0b429" opacity=".0"/>
+</svg>
