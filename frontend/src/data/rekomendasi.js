@@ -8,11 +8,11 @@
 // Foto ada di public/img/rekomendasi/.
 
 export const REKOMENDASI = [
-  { judul: "Bangladesh", foto: "/img/rekomendasi/bangladesh.jpg", cari: ["bangladesh"], kategori: "Bangladesh", id: null },
-  { judul: "Teh Manis Dingin (Mandi)", foto: "/img/rekomendasi/teh-manis-dingin.jpg", cari: ["teh manis dingin", "mandi"], kategori: null, id: null },
-  { judul: "TST", foto: "/img/rekomendasi/tst.jpg", cari: ["tst", "teh susu telur"], kategori: null, id: null },
-  { judul: "Mie Aceh", foto: "/img/rekomendasi/mie-aceh.jpg", cari: ["mie aceh"], kategori: "Mie Aceh", id: null },
-  { judul: "Sanger", foto: "/img/rekomendasi/sanger.jpg", cari: ["sanger"], kategori: null, id: null },
+  { judul: "Bangladesh", foto: "/img/rekomendasi/bangladesh.jpg", cari: ["bangladesh"], kategori: "Bangladesh", id: 45 },
+  { judul: "Teh Manis Dingin (Mandi)", foto: "/img/rekomendasi/teh-manis-dingin.jpg", cari: ["teh manis dingin", "mandi"], kategori: null, id: 169 },
+  { judul: "TST", foto: "/img/rekomendasi/tst.jpg", cari: ["tst", "teh susu telur"], kategori: null, id: 251 },
+  { judul: "Mie Aceh", foto: "/img/rekomendasi/mie-aceh.jpg", cari: ["mie aceh"], kategori: "Mie Aceh", id: 66 },
+  { judul: "Sanger", foto: "/img/rekomendasi/sanger.jpg", cari: ["sanger"], kategori: null, id: 206 },
 ];
 
 const norm = (s) => String(s || "").toLowerCase().replace(/\s+/g, " ").trim();
