@@ -1,4 +1,4 @@
 {
-  "regions": ["sin1"],
+  "regions": ["icn1"],
   "rewrites": [{ "source": "/(.*)", "destination": "/api" }]
 }
