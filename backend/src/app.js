@@ -521,7 +521,7 @@ app.post("/api/chat", batasi, async (req, res) => {
       config: {
         systemInstruction: promptSistem(menu),
         responseMimeType: "application/json",
-        maxOutputTokens: 1000,
+        maxOutputTokens: 300,
         // Kalau muncul error soal thinkingLevel, ganti "minimal" menjadi "low"
         thinkingConfig: { thinkingLevel: "minimal" },
       },
