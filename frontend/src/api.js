@@ -1,7 +1,7 @@
 let sudahTanya = false;
 function headerAdmin() {
   let k = sessionStorage.getItem("adminKey");
-  if (!k && !sudahTanya) {
+  if (!k && !sudahTanya){
     sudahTanya = true;
     k = prompt("Masukkan kunci admin:") || "";
     sessionStorage.setItem("adminKey", k);
