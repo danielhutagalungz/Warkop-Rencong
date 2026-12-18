@@ -84,7 +84,7 @@ export async function ubahStatus(id, status) {
 // Chatbot: POST /api/chat { pesan, riwayat } -> { teks, tambah: number[] }
 export async function tanyaChatbot(pesan, riwayat, menu = []) {
   try {
-    const res = await fetch("/api/chat", {
+    const res = await fetch(BASE + "/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ pesan, riwayat }),
