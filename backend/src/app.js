@@ -18,7 +18,9 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
 });
 
 if (ADMIN_KEY.length < 12) {
-  console.warn("PERINGATAN: ADMIN_KEY kosong atau pendek (< 12 karakter). Pakai kunci yang panjang dan acak di produksi.");
+  console.warn(
+    "PERINGATAN: ADMIN_KEY kosong atau pendek (< 12 karakter). Pakai kunci yang panjang dan acak di produksi.",
+  );
 }
 
 const app = express();
@@ -28,7 +30,14 @@ app.disable("x-powered-by");
 // kalau tidak, pembatas permintaan menganggap semua pengunjung satu orang.
 // TRUST_PROXY: jumlah proxy di depan server (default 1), "false" kalau diakses langsung tanpa proxy.
 const TRUST_PROXY = process.env.TRUST_PROXY ?? "1";
-app.set("trust proxy", /^\d+$/.test(TRUST_PROXY) ? Number(TRUST_PROXY) : TRUST_PROXY === "false" ? false : TRUST_PROXY);
+app.set(
+  "trust proxy",
+  /^\d+$/.test(TRUST_PROXY)
+    ? Number(TRUST_PROXY)
+    : TRUST_PROXY === "false"
+      ? false
+      : TRUST_PROXY,
+);
 
 // Alamat frontend yang boleh memanggil API ini (pisahkan dengan koma). Kosong = hanya satu domain (tanpa CORS).
 const CORS_ORIGINS = (process.env.CORS_ORIGIN || "")
@@ -48,7 +57,8 @@ app.use((req, res, next) => {
       "Access-Control-Allow-Origin": origin,
       Vary: "Origin",
       "Access-Control-Allow-Methods": "GET, POST, PATCH, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type, X-Admin-Key, Idempotency-Key",
+      "Access-Control-Allow-Headers":
+        "Content-Type, X-Admin-Key, Idempotency-Key",
       "Access-Control-Max-Age": "86400",
     });
   }
@@ -66,9 +76,16 @@ const sha = (t) => crypto.createHash("sha256").update(String(t)).digest();
 const gagalAdmin = new Map(); // ip -> [waktu salah kunci]
 function admin(req, res, next) {
   const now = Date.now();
-  const gagal = (gagalAdmin.get(req.ip) || []).filter((t) => now - t < 10 * 60000);
-  if (gagal.length >= 20) return res.status(429).json({ error: "Terlalu banyak percobaan. Coba lagi nanti." });
-  const cocok = ADMIN_KEY && crypto.timingSafeEqual(sha(req.get("x-admin-key") || ""), sha(ADMIN_KEY));
+  const gagal = (gagalAdmin.get(req.ip) || []).filter(
+    (t) => now - t < 10 * 60000,
+  );
+  if (gagal.length >= 20)
+    return res
+      .status(429)
+      .json({ error: "Terlalu banyak percobaan. Coba lagi nanti." });
+  const cocok =
+    ADMIN_KEY &&
+    crypto.timingSafeEqual(sha(req.get("x-admin-key") || ""), sha(ADMIN_KEY));
   if (!cocok) {
     gagal.push(now);
     gagalAdmin.set(req.ip, gagal);
@@ -82,13 +99,16 @@ const riwayatHit = new Map();
 // bersihkan catatan lama supaya memori tidak membengkak
 setInterval(() => {
   const now = Date.now();
-  for (const [ip, ts] of riwayatHit) if (!ts.some((t) => now - t < 60000)) riwayatHit.delete(ip);
-  for (const [ip, ts] of gagalAdmin) if (!ts.some((t) => now - t < 10 * 60000)) gagalAdmin.delete(ip);
+  for (const [ip, ts] of riwayatHit)
+    if (!ts.some((t) => now - t < 60000)) riwayatHit.delete(ip);
+  for (const [ip, ts] of gagalAdmin)
+    if (!ts.some((t) => now - t < 10 * 60000)) gagalAdmin.delete(ip);
 }, 5 * 60000).unref();
 function batasi(req, res, next) {
   const now = Date.now();
   const hit = (riwayatHit.get(req.ip) || []).filter((t) => now - t < 60000);
-  if (hit.length >= 15) return res.status(429).json({ error: "Terlalu banyak permintaan" });
+  if (hit.length >= 15)
+    return res.status(429).json({ error: "Terlalu banyak permintaan" });
   hit.push(now);
   riwayatHit.set(req.ip, hit);
   next();
@@ -98,7 +118,11 @@ const habis = (m) => m.stok === 0;
 
 // semua = true: termasuk menu yang stoknya habis (untuk ditampilkan abu-abu ke pelanggan)
 async function ambilMenu(semua = false) {
-  const { data, error } = await supabase.from("menu").select("*").eq("tersedia", true).order("id");
+  const { data, error } = await supabase
+    .from("menu")
+    .select("*")
+    .eq("tersedia", true)
+    .order("id");
   if (error) throw error;
   return semua ? data : data.filter((m) => !habis(m));
 }
@@ -119,7 +143,8 @@ const TTL_ISI = 10 * 1000;
 
 function sekaliSaja(kunci, ttl, kerjakan) {
   const sekarang = Date.now();
-  for (const [k, v] of pesananBerjalan) if (sekarang - v.waktu > v.ttl) pesananBerjalan.delete(k);
+  for (const [k, v] of pesananBerjalan)
+    if (sekarang - v.waktu > v.ttl) pesananBerjalan.delete(k);
 
   const ada = pesananBerjalan.get(kunci);
   if (ada) return { janji: ada.janji, ulang: true };
@@ -129,7 +154,7 @@ function sekaliSaja(kunci, ttl, kerjakan) {
   // kalau gagal, hapus supaya pelanggan boleh mencoba lagi
   janji.then(
     (h) => h.status >= 400 && pesananBerjalan.delete(kunci),
-    () => pesananBerjalan.delete(kunci)
+    () => pesananBerjalan.delete(kunci),
   );
   return { janji, ulang: false };
 }
@@ -137,13 +162,21 @@ function sekaliSaja(kunci, ttl, kerjakan) {
 // Harga SELALU diambil dari database, bukan dari browser
 async function buatPesanan(body) {
   const { meja, nama = "", catatan = "", items } = body;
-  if (!String(meja || "").trim() || !Array.isArray(items) || items.length === 0 || items.length > 50) {
+  if (
+    !String(meja || "").trim() ||
+    !Array.isArray(items) ||
+    items.length === 0 ||
+    items.length > 50
+  ) {
     return { status: 400, data: { error: "Meja dan item wajib diisi" } };
   }
 
   const ids = [...new Set(items.map((i) => Number(i.id)))];
   const { data: menuRows, error: e1 } = await supabase
-    .from("menu").select("*").in("id", ids).eq("tersedia", true);
+    .from("menu")
+    .select("*")
+    .in("id", ids)
+    .eq("tersedia", true);
   if (e1) throw e1;
   const peta = new Map(menuRows.map((m) => [m.id, m]));
 
@@ -154,28 +187,49 @@ async function buatPesanan(body) {
     if (!m || !Number.isInteger(qty) || qty < 1 || qty > 50) {
       return { status: 400, data: { error: "Item tidak valid" } };
     }
-    if (habis(m)) return { status: 409, data: { error: `${m.nama} sudah habis`, menu_id: m.id } };
+    if (habis(m))
+      return {
+        status: 409,
+        data: { error: `${m.nama} sudah habis`, menu_id: m.id },
+      };
     baris.push({ m, qty });
   }
   const total = baris.reduce((s, b) => s + b.m.harga * b.qty, 0);
 
   // Jumlah per menu (kalau menu yang sama muncul dua kali), lalu kurangi stok secara atomik
   const perMenu = new Map();
-  for (const b of baris) perMenu.set(b.m.id, { m: b.m, qty: (perMenu.get(b.m.id)?.qty || 0) + b.qty });
+  for (const b of baris)
+    perMenu.set(b.m.id, {
+      m: b.m,
+      qty: (perMenu.get(b.m.id)?.qty || 0) + b.qty,
+    });
   const terpotong = [];
   const kembalikanStok = () =>
-    Promise.all(terpotong.map((t) => supabase.rpc("tambah_stok", { p_id: t.m.id, p_qty: t.qty })));
+    Promise.all(
+      terpotong.map((t) =>
+        supabase.rpc("tambah_stok", { p_id: t.m.id, p_qty: t.qty }),
+      ),
+    );
 
   for (const t of perMenu.values()) {
     if (t.m.stok === null || t.m.stok === undefined) continue; // tanpa batas
-    const { data: ok, error } = await supabase.rpc("kurangi_stok", { p_id: t.m.id, p_qty: t.qty });
+    const { data: ok, error } = await supabase.rpc("kurangi_stok", {
+      p_id: t.m.id,
+      p_qty: t.qty,
+    });
     if (error) {
       await kembalikanStok();
       throw error;
     }
     if (!ok) {
       await kembalikanStok();
-      return { status: 409, data: { error: `Stok ${t.m.nama} tidak cukup atau sudah habis`, menu_id: t.m.id } };
+      return {
+        status: 409,
+        data: {
+          error: `Stok ${t.m.nama} tidak cukup atau sudah habis`,
+          menu_id: t.m.id,
+        },
+      };
     }
     terpotong.push(t);
   }
@@ -196,7 +250,11 @@ async function buatPesanan(body) {
   }
 
   const itemBaru = baris.map((b) => ({
-    pesanan_id: p.id, menu_id: b.m.id, nama: b.m.nama, harga: b.m.harga, qty: b.qty,
+    pesanan_id: p.id,
+    menu_id: b.m.id,
+    nama: b.m.nama,
+    harga: b.m.harga,
+    qty: b.qty,
   }));
   const { error: e3 } = await supabase.from("item_pesanan").insert(itemBaru);
   if (e3) {
@@ -209,14 +267,21 @@ async function buatPesanan(body) {
     status: 201,
     data: {
       ...p,
-      items: baris.map((b) => ({ id: b.m.id, nama: b.m.nama, harga: b.m.harga, qty: b.qty })),
+      items: baris.map((b) => ({
+        id: b.m.id,
+        nama: b.m.nama,
+        harga: b.m.harga,
+        qty: b.qty,
+      })),
     },
   };
 }
 
 app.post("/api/pesanan", async (req, res) => {
   const body = req.body || {};
-  const kunciKlien = String(req.get("idempotency-key") || "").trim().slice(0, 100);
+  const kunciKlien = String(req.get("idempotency-key") || "")
+    .trim()
+    .slice(0, 100);
 
   let kunci, ttl;
   if (kunciKlien) {
@@ -240,9 +305,13 @@ app.post("/api/pesanan", async (req, res) => {
 // Customer cek status (hanya data yang perlu)
 app.get("/api/pesanan/:id", async (req, res) => {
   const id = Number(req.params.id);
-  if (!Number.isInteger(id)) return res.status(400).json({ error: "ID tidak valid" });
+  if (!Number.isInteger(id))
+    return res.status(400).json({ error: "ID tidak valid" });
   const { data, error } = await supabase
-    .from("pesanan").select("id, meja, total, status").eq("id", id).maybeSingle();
+    .from("pesanan")
+    .select("id, meja, total, status")
+    .eq("id", id)
+    .maybeSingle();
   if (error) throw error;
   if (!data) return res.status(404).json({ error: "Tidak ditemukan" });
   res.json(data);
@@ -259,8 +328,12 @@ app.get("/api/pesanan", admin, async (req, res) => {
   res.json(
     data.map(({ item_pesanan, ...p }) => ({
       ...p,
-      items: item_pesanan.map(({ id: item_id, menu_id, ...i }) => ({ id: menu_id, item_id, ...i })),
-    }))
+      items: item_pesanan.map(({ id: item_id, menu_id, ...i }) => ({
+        id: menu_id,
+        item_id,
+        ...i,
+      })),
+    })),
   );
 });
 
@@ -270,7 +343,11 @@ app.patch("/api/pesanan/:id/status", admin, async (req, res) => {
   if (!Number.isInteger(id) || !STATUS.includes(status)) {
     return res.status(400).json({ error: "Data tidak valid" });
   }
-  const { data, error } = await supabase.from("pesanan").update({ status }).eq("id", id).select("id");
+  const { data, error } = await supabase
+    .from("pesanan")
+    .update({ status })
+    .eq("id", id)
+    .select("id");
   if (error) throw error;
   if (!data.length) return res.status(404).json({ error: "Tidak ditemukan" });
   res.json({ ok: true });
@@ -299,12 +376,24 @@ app.post("/api/meja/bayar", admin, async (req, res) => {
   const valid =
     items.length > 0 &&
     items.length <= 100 &&
-    items.every((i) => Number.isInteger(i?.id) && Number.isInteger(i?.qty) && i.qty >= 1 && i.qty <= 50);
+    items.every(
+      (i) =>
+        Number.isInteger(i?.id) &&
+        Number.isInteger(i?.qty) &&
+        i.qty >= 1 &&
+        i.qty <= 50,
+    );
   if (!valid) return res.status(400).json({ error: "Data tidak valid" });
-  const { error } = await supabase.rpc("bayar_items", { p_items: items.map(({ id, qty }) => ({ id, qty })) });
+  const { error } = await supabase.rpc("bayar_items", {
+    p_items: items.map(({ id, qty }) => ({ id, qty })),
+  });
   if (error) {
     if (/BAYAR_TIDAK_VALID/.test(error.message)) {
-      return res.status(409).json({ error: "Jumlah melebihi sisa tagihan. Data sudah berubah, coba lagi." });
+      return res
+        .status(409)
+        .json({
+          error: "Jumlah melebihi sisa tagihan. Data sudah berubah, coba lagi.",
+        });
     }
     throw error;
   }
@@ -322,9 +411,15 @@ app.get("/api/admin/menu", admin, async (req, res) => {
 app.patch("/api/menu/:id/stok", admin, async (req, res) => {
   const id = Number(req.params.id);
   const { stok } = req.body || {};
-  const valid = stok === null || (Number.isInteger(stok) && stok >= 0 && stok <= 99999);
-  if (!Number.isInteger(id) || !valid) return res.status(400).json({ error: "Data tidak valid" });
-  const { data, error } = await supabase.from("menu").update({ stok }).eq("id", id).select("id, stok");
+  const valid =
+    stok === null || (Number.isInteger(stok) && stok >= 0 && stok <= 99999);
+  if (!Number.isInteger(id) || !valid)
+    return res.status(400).json({ error: "Data tidak valid" });
+  const { data, error } = await supabase
+    .from("menu")
+    .update({ stok })
+    .eq("id", id)
+    .select("id, stok");
   if (error) throw error;
   if (!data.length) return res.status(404).json({ error: "Tidak ditemukan" });
   res.json(data[0]);
@@ -337,20 +432,26 @@ const ai =
     : null;
 
 // Model utama dulu; model cadangan (GEMINI_MODEL_CADANGAN) opsional, boleh dikosongkan
-const DAFTAR_MODEL = [process.env.GEMINI_MODEL, process.env.GEMINI_MODEL_CADANGAN].filter(Boolean);
+const DAFTAR_MODEL = [
+  process.env.GEMINI_MODEL,
+  process.env.GEMINI_MODEL_CADANGAN,
+].filter(Boolean);
 
 console.log(
   "Chatbot AI:",
-  ai ? `aktif (${DAFTAR_MODEL.join(" -> ")})` : "TIDAK aktif, memakai jawaban cadangan"
+  ai
+    ? `aktif (${DAFTAR_MODEL.join(" -> ")})`
+    : "TIDAK aktif, memakai jawaban cadangan",
 );
 
 function promptSistem(menu) {
   const perKategori = {};
-  for (const m of menu) (perKategori[m.kategori] ||= []).push(`${m.id}:${m.nama} Rp${m.harga}`);
+  for (const m of menu)
+    (perKategori[m.kategori] ||= []).push(`${m.id}:${m.nama} Rp${m.harga}`);
   const daftar = Object.entries(perKategori)
     .map(([kategori, item]) => `[${kategori}] ${item.join("; ")}`)
     .join("\n");
-  return `Kamu asisten pemesanan di Warkop Rencong. Jawab dalam bahasa Indonesia, singkat dan ramah.
+  return `Kamu asisten pemesanan di Warkop Rencong. Jawab dalam bahasa Indonesia, ramah, maksimal 2 kalimat pendek.
 Hanya bahas menu, harga, dan pemesanan di warkop ini. Daftar menu (format id:nama harga), per kategori:
 ${daftar}
 Banyak minuman punya dua varian dengan id berbeda: (Panas) dan (Dingin). Kalau pelanggan belum menyebut panas atau dingin, tanyakan dulu sebelum menambah.
@@ -363,8 +464,13 @@ Balas HANYA dengan satu JSON: {"teks":"...","tambah":[]}`;
 
 function uraiBalasan(mentah) {
   try {
-    const j = JSON.parse(mentah.slice(mentah.indexOf("{"), mentah.lastIndexOf("}") + 1));
-    return { teks: String(j.teks || ""), tambah: Array.isArray(j.tambah) ? j.tambah : [] };
+    const j = JSON.parse(
+      mentah.slice(mentah.indexOf("{"), mentah.lastIndexOf("}") + 1),
+    );
+    return {
+      teks: String(j.teks || ""),
+      tambah: Array.isArray(j.tambah) ? j.tambah : [],
+    };
   } catch {
     return { teks: mentah.trim(), tambah: [] };
   }
@@ -379,7 +485,9 @@ async function panggilGemini(params) {
     } catch (err) {
       errTerakhir = err;
       const sementara =
-        err.status === 503 || err.status === 429 || /UNAVAILABLE|RESOURCE_EXHAUSTED/.test(err.message);
+        err.status === 503 ||
+        err.status === 429 ||
+        /UNAVAILABLE|RESOURCE_EXHAUSTED/.test(err.message);
       if (!sementara) throw err;
       console.warn(`Model ${model} sedang sibuk, mencoba model berikutnya...`);
     }
@@ -399,7 +507,8 @@ app.post("/api/chat", batasi, async (req, res) => {
       parts: [{ text: m.teks.slice(0, 500) }],
     }));
   while (msgs.length && msgs[0].role !== "user") msgs.shift();
-  if (!msgs.length) msgs = [{ role: "user", parts: [{ text: String(pesan).slice(0, 500) }] }];
+  if (!msgs.length)
+    msgs = [{ role: "user", parts: [{ text: String(pesan).slice(0, 500) }] }];
 
   try {
     const tm = Date.now();
@@ -418,12 +527,15 @@ app.post("/api/chat", batasi, async (req, res) => {
       },
     });
     console.log(
-      `Gemini menjawab dalam ${Date.now() - t0} ms, token berpikir: ${r.usageMetadata?.thoughtsTokenCount ?? "?"}`
+      `Gemini menjawab dalam ${Date.now() - t0} ms, token berpikir: ${r.usageMetadata?.thoughtsTokenCount ?? "?"}`,
     );
     const hasil = uraiBalasan(r.text || "");
 
     const valid = new Set(menu.map((m) => m.id));
-    hasil.tambah = hasil.tambah.map(Number).filter((id) => valid.has(id)).slice(0, 5);
+    hasil.tambah = hasil.tambah
+      .map(Number)
+      .filter((id) => valid.has(id))
+      .slice(0, 5);
     res.json(hasil);
   } catch (err) {
     console.error("Chat error:", err.message);
@@ -433,17 +545,23 @@ app.post("/api/chat", batasi, async (req, res) => {
 
 // Penangan error umum (Express 5 meneruskan error dari fungsi async ke sini)
 app.use((err, req, res, next) => {
-  if (err.type === "entity.parse.failed") return res.status(400).json({ error: "Data tidak valid" });
-  if (err.type === "entity.too.large") return res.status(413).json({ error: "Data terlalu besar" });
+  if (err.type === "entity.parse.failed")
+    return res.status(400).json({ error: "Data tidak valid" });
+  if (err.type === "entity.too.large")
+    return res.status(413).json({ error: "Data terlalu besar" });
   console.error(err);
   res.status(500).json({ error: "Terjadi kesalahan server" });
 });
 
-process.on("unhandledRejection", (e) => console.error("Unhandled rejection:", e));
+process.on("unhandledRejection", (e) =>
+  console.error("Unhandled rejection:", e),
+);
 
 // Di Vercel, app dijalankan sebagai serverless function (lihat api/index.js), jadi tidak boleh listen sendiri.
 if (!process.env.VERCEL) {
-  const server = app.listen(PORT, () => console.log(`Server jalan di port ${PORT}`));
+  const server = app.listen(PORT, () =>
+    console.log(`Server jalan di port ${PORT}`),
+  );
 
   // Matikan dengan rapi saat dihentikan (restart / deploy ulang)
   const matikan = () => {
